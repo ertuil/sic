@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"sic/common/cipher"
+	"sic/common/hash"
 )
 
 func main() {
@@ -24,4 +25,11 @@ func main() {
 		return
 	}
 	fmt.Printf("Plaintext: %s\n", pt2)
+
+	ret, err := hash.HashFile("/bin/bash")
+	if err != nil {
+		fmt.Println("Error hashing file:", err)
+		return
+	}
+	fmt.Printf("Hash: %s\n", ret)
 }
