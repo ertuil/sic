@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sic/common/hash"
 	"time"
 
@@ -96,21 +97,28 @@ func DebCheck(filename string, pkg_name string, pkg_url string) (h string, err e
 		slog.Error("Download file error", "filename", download_name, "error", err)
 		return "", err
 	}
-	defer os.Remove(download_name)
+	// defer os.Remove(download_name)
 
 
 	// Step 2: Unpack the package
 	output_tar_dir := CACHE_ROOT + pkg_name + "-" +today_str
 	os.Mkdir(output_tar_dir, 0755)
-	ret := exec.Command("tar", "-xvf", download_name, "-C" ,output_tar_dir)
-	x, err := ret.Output()
+	var x []byte
+	if runtime.GOOS == "darwin" {
+		ret := exec.Command("ar", "-xvf", download_name, "-C" ,output_tar_dir)
+		x, err = ret.Output()
+	} else {
+		ret := exec.Command("ar", "xv", download_name, "--output="+output_tar_dir)
+		x, err = ret.Output()
+	}
+
 	slog.Debug("Tar command output", "output", string(x))
 	if err != nil {
 		slog.Error("Tar command error", "filename", download_name, "error", err)
 		return "", err
 	}
 	slog.Debug("Tar command output", "output", string(x))
-	defer os.RemoveAll(output_tar_dir)
+	// defer os.RemoveAll(output_tar_dir)
 
 	// Step 3: unpack the data.tar.xz
 	data_xz := filepath.Join(output_tar_dir, "data.tar.xz")
@@ -120,7 +128,7 @@ func DebCheck(filename string, pkg_name string, pkg_url string) (h string, err e
 	if err != nil {
 		return "", err
 	}
-	defer os.RemoveAll(dest_root)
+	// defer os.RemoveAll(dest_root)
 
 	// Step 4: hash the file
 	final_filepath := filepath.Join(dest_root, filename)
