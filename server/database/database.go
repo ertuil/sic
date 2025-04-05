@@ -13,6 +13,8 @@ type Device struct {
 	gorm.Model
 	DeviceName string `gorm:"device_name"`
 	DeviceKey  string `gorm:"device_key"`
+	Platform   string `gorm:"platform"`
+	Version    string `gorm:"version"`
 }
 
 type FileHash struct {
