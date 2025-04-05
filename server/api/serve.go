@@ -78,6 +78,7 @@ func HandleRegister(w http.ResponseWriter, r *http.Request) {
 		DeviceKey:  new_key_s,
 	}
 	db.Save(&device)
+	db.Commit()
 	// Process the request here
 	w.Header().Set("Content-Type", "application/json")
 	payload.WritePayload(w, cipher.INIT_KEY, payload.RegisterResponse{
