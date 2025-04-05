@@ -19,7 +19,7 @@ type Payload struct {
 	Data   string `json:"data"`
 }
 
-func WritePayload(writer io.Writer, key []byte, src interface{}) error {
+func WritePayload(writer io.Writer, key []byte, src interface{}, code int) error {
 	plaintext, err := json.Marshal(src)
 	if err != nil {
 		slog.Error("Failed to marshal payload", "error", err)
@@ -40,7 +40,7 @@ func WritePayload(writer io.Writer, key []byte, src interface{}) error {
 	payload := base64.URLEncoding.EncodeToString(ciphertext)
 
 	payload_full := Payload{
-		State: 0,
+		State: code,
 		Data:  payload,
 	}
 

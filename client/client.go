@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	PERIOD = 15 * time.Minute
+	PERIOD = 1 * time.Minute
 )
 
 var (
@@ -30,4 +30,24 @@ func Serve(server string, device string, debug bool) {
 
 	slog.Info("Start client", "address", ServerAddress, "device", device)
 	InitRegister()
+	PeriodHandle()
+}
+
+
+func PeriodHandle() {
+	for {
+		go FireHandle()
+		timer := time.NewTimer(PERIOD)
+		<- timer.C
+	}
+}
+
+func FireHandle() {
+	query_response, err := HandleQuery()
+	if err != nil {
+		slog.Error("Failed to handle query", "error", err)
+		return
+	}
+
+	slog.Debug("Query response", "response", query_response)
 }

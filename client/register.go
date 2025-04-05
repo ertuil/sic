@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"sic/common/cipher"
+	"sic/common/constant"
 	"sic/common/hash"
 	"sic/common/payload"
 )
@@ -98,7 +99,7 @@ func HandleRegister() error {
 	body := bytes.NewBuffer(nil)
 	err := payload.WritePayload(body, cipher.INIT_KEY, payload.RegisterRequest{
 		DeviceName: DeviceName,
-	})
+	}, 0)
 	if err != nil {
 		slog.Error("Failed to write payload", "error", err)
 		return err
@@ -112,7 +113,7 @@ func HandleRegister() error {
 		return err
 	}
 	req.Header.Add("Content-Type", "application/json")
-	req.Header.Add("SIC-Device-Name", DeviceName)
+	req.Header.Add(constant.SIC_DEVICE_NAME_HEADER, DeviceName)
 
 	resp, err := client.Do(req)
 	if err != nil {
