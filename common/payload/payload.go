@@ -15,8 +15,8 @@ var (
 )
 
 type Payload struct {
-	State int    `json:"state"`
-	Data  string `json:"data"`
+	State  int    `json:"state"`
+	Data   string `json:"data"`
 }
 
 func WritePayload(writer io.Writer, key []byte, src interface{}) error {
