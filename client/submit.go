@@ -6,9 +6,11 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os/exec"
 	"sic/common/constant"
 	"sic/common/hash"
 	"sic/common/payload"
+	"strings"
 	"time"
 )
 
@@ -18,6 +20,7 @@ func HandleSubmit(query_resonse payload.QueryResponse) (error) {
 		Timestamp:  time.Now().Unix(),
 		DeviceName: DeviceName,
 		HashList: make(map[string]string),
+		UrlList:  make(map[string]string),
 	}
 
 	if query_resonse.Brief {
@@ -32,6 +35,43 @@ func HandleSubmit(query_resonse payload.QueryResponse) (error) {
 		}
 		submit_request.HashList[filename] = hash
 	}
+	
+	if query_resonse.Brief && len(query_resonse.Sources) > 0 {
+		if submit_request.Brief.PFamily == "rhel" {
+			for _, pkg := range query_resonse.Sources {
+				ret := exec.Command("yum", "repoquery", "--location", pkg)
+				out, err := ret.Output()
+				if err != nil {
+					slog.Warn("Yum repoquery error", "package", pkg, "error", err)
+					continue
+				}
+				out_str := string(out)
+				out_str = strings.Trim(out_str, "\n")
+				slog.Debug("Submit package url (yum)", "a", out_str)
+				pkg_url := out_str
+				submit_request.UrlList[pkg] = pkg_url
+				slog.Debug("Submit package url (yum)", "package", pkg, "url", pkg_url)
+			}
+		} else if submit_request.Brief.PFamily == "debian" {
+			for _, pkg := range query_resonse.Sources {
+				ret := exec.Command("apt-get", "download", "--print-uris",pkg)
+				out, err := ret.Output()
+				if err != nil {
+					slog.Warn("Apt-get download error", "package", pkg, "error", err)
+					continue
+				}
+				out_str := string(out)
+				out_strs := strings.Split(out_str, "'")
+				if len(out_strs) <= 2 {
+					continue
+				}
+				pkg_url := out_strs[1]
+				submit_request.UrlList[pkg] = pkg_url
+				slog.Debug("Submit package url (apt)", "package", pkg, "url", pkg_url)
+			}
+		}
+	}
+
 	slog.Debug("Submit hashes", "info", submit_request)
 
 	body := bytes.NewBuffer(nil)

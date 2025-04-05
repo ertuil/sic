@@ -37,7 +37,7 @@ func GetGroupConfig(deviceName string) (config.Group, error) {
 	return selectedConf, nil
 }
 
-func FullCheck(tx *gorm.DB, fils []config.FIL, device_name string, receive_time time.Time, hash_list map[string]string) (error) {
+func FullCheck(tx *gorm.DB, fils []config.FIL, device_name string, receive_time time.Time, hash_list map[string]string, url_list map[string]string) (error) {
 	for _, fil := range fils {
 		matched_filename_hash := ""
 		for filename, filehash := range hash_list {
@@ -69,16 +69,56 @@ func FullCheck(tx *gorm.DB, fils []config.FIL, device_name string, receive_time 
 					Hash:     matched_filename_hash,
 				}
 				tx.Save(&new_hash)
-				slog.Debug("Automatically update hash", "filename", fil.Filename, "hash", matched_filename_hash, "device", device_name)
+				slog.Debug("Trust update hash", "filename", fil.Filename, "hash", matched_filename_hash, "device", device_name)
 				new_check := database.SIVCheck{
 					DeviceName: device_name,
 					Time:       receive_time,
 					Status:     0,
 					Filename:  fil.Filename,
 					Hash:      matched_filename_hash,
-					Message:   "Automatically Update",
+					Message:   "Trust Update",
 				}
 				tx.Save(&new_check)
+			} else if fil.UpdateType == "auto" {
+				pkg_name := fil.PackageName
+				if pkg_url, ok := url_list[pkg_name]; ok {
+					slog.Debug("Start Online Check package", "pkg_url", pkg_url, "filename", fil.Filename, "package", pkg_name)
+					h, err := OnlineCheck(fil.Filename, pkg_name, pkg_url)
+					if err != nil {
+						slog.Warn("Online check error", "filename", fil.Filename, "error", err)
+					}
+					new_hash := database.FileHash{
+						Filename: fil.Filename,
+						Hash:     h,
+					}
+					tx.Save(&new_hash)
+
+					new_check := database.SIVCheck{
+						DeviceName: device_name,
+						Time:       receive_time,
+						Status:     0,
+						Filename:  fil.Filename,
+						Hash:      matched_filename_hash,
+						Message:   "Automatically Update",
+					}
+
+					if h != matched_filename_hash {
+						new_check.Status = 1
+						new_check.Message = "Not Match"
+					}
+					tx.Save(&new_check)
+				} else {
+					slog.Warn("Package URL not found", "filename", fil.Filename, "package", pkg_name)
+					new_check := database.SIVCheck{
+						DeviceName: device_name,
+						Time:       receive_time,
+						Status:     1,
+						Filename:   fil.Filename,
+						Hash:       matched_filename_hash,
+						Message:    "Not Match",
+					}
+					tx.Save(&new_check)
+				}
 			} else {
 				// Otherwise, report the hash as not found
 				slog.Warn("File hash not find in database", "filename", fil.Filename, "hash", matched_filename_hash)

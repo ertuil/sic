@@ -134,6 +134,9 @@ func HandleQuery(w http.ResponseWriter, r *http.Request) {
 
 	for _, fil := range matched_group.FIL {
 		query_response.Files = append(query_response.Files, fil.Filename)
+		if fil.UpdateType == "auto" {
+			query_response.Sources = append(query_response.Sources, fil.PackageName)
+		}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -218,7 +221,7 @@ func HandleSubmit(w http.ResponseWriter, r *http.Request) {
 	receive_ts := submit_request.Timestamp
 	receive_time := time.Unix(receive_ts, 0)
 
-	err = check.FullCheck(tx, matched_group.FIL, device_name, receive_time, submit_request.HashList)
+	err = check.FullCheck(tx, matched_group.FIL, device_name, receive_time, submit_request.HashList, submit_request.UrlList)
 	if err != nil {
 		slog.Error("Failed to check hash", "error", err)
 		http.Error(w, "Failed to check hash", http.StatusInternalServerError)

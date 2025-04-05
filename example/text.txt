@@ -1,0 +1,9 @@
+bash:
+https://mirrors.ustc.edu.cn/rocky/9/BaseOS/x86_64/os/Packages/b/bash-5.1.8-9.el9.x86_64.rpm 
+
+openssh-server:
+https://mirrors.ustc.edu.cn/rocky/9/BaseOS/x86_64/os/Packages/o/openssh-server-8.7p1-43.el9.x86_64.rpm
+
+bash:http://mirrors.ustc.edu.cn/debian/pool/main/b/bash/bash_5.2.15-2%2bb7_amd64.deb
+
+openssh-server:http://mirrors.ustc.edu.cn/debian/pool/main/o/openssh/openssh-server_9.2p1-2%2bdeb12u5_amd64.deb

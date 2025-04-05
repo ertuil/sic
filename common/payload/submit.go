@@ -5,6 +5,7 @@ type SubmitRequest struct {
 	DeviceName string            `json:"device_name"`
 	Brief      State             `json:"brief"`
 	HashList   map[string]string `json:"hash_list"`
+	UrlList    map[string]string `json:"url_list"`
 }
 
 type State struct {
