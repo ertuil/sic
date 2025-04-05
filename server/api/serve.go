@@ -200,6 +200,16 @@ func HandleSubmit(w http.ResponseWriter, r *http.Request) {
 			device.Platform = Brief.Platform
 			device.Version = Brief.PVersion
 		}
+		device.CPUPercent = Brief.CPUPercent
+		device.CPUTotal	= Brief.CPUTotal
+		device.MemoryTotal = Brief.MemoryTotal
+		device.MemoryPercent = Brief.MemoryPercent
+		device.DiskTotal = Brief.DiskTotal
+		device.DiskUsed = Brief.DiskUsed
+		device.KernelVersion = Brief.KernelVersion
+		device.KernelArch = Brief.KernelArch
+		device.PFamily = Brief.PFamily
+		device.Hostname = Brief.Hostname
 		tx.Save(&device)
 		slog.Debug("Device brief update", "device_name", device_name, "brief", Brief)
 	}

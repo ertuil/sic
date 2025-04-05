@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/glebarez/sqlite"
-	"gorm.io/gorm"
 	slogGorm "github.com/orandin/slog-gorm"
+	"gorm.io/gorm"
 )
 
 type Device struct {
@@ -16,6 +16,17 @@ type Device struct {
 	DeviceKey  string `gorm:"device_key"`
 	Platform   string `gorm:"platform"`
 	Version    string `gorm:"version"`
+
+	CPUTotal      int     `gorm:"cpu_total"`
+	CPUPercent    float64 `gorm:"cpu_percent"`
+	MemoryTotal   uint64  `gorm:"memory_total"`
+	MemoryPercent float64 `gorm:"memory_used"`
+	DiskTotal     uint64  `gorm:"disk_total"`
+	DiskUsed      uint64  `gorm:"disk_used"`
+	KernelVersion string  `gorm:"kernel_version"`
+	KernelArch    string  `gorm:"kernel_arch"`
+	PFamily       string  `gorm:"platform_family"`
+	Hostname      string  `gorm:"hostname"`
 }
 
 type FileHash struct {

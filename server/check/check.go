@@ -62,16 +62,36 @@ func FullCheck(tx *gorm.DB, fils []config.FIL, device_name string, receive_time 
 
 		ret := tx.Find(&database.FileHash{} , map[string]interface{}{"filename": fil.Filename, "hash": matched_filename_hash})
 		if ret.RowsAffected == 0 {
-			slog.Warn("File hash not find in database", "filename", fil.Filename, "hash", matched_filename_hash)
-			new_check := database.SIVCheck{
-				DeviceName: device_name,
-				Time:       receive_time,
-				Status:     1,
-				Filename:   fil.Filename,
-				Hash:       matched_filename_hash,
-				Message:    "Not Match",
+			if fil.UpdateType == "trust" {
+				// Trust the source: automatically update hash from the source
+				new_hash := database.FileHash{
+					Filename: fil.Filename,
+					Hash:     matched_filename_hash,
+				}
+				tx.Save(&new_hash)
+				slog.Debug("Automatically update hash", "filename", fil.Filename, "hash", matched_filename_hash, "device", device_name)
+				new_check := database.SIVCheck{
+					DeviceName: device_name,
+					Time:       receive_time,
+					Status:     0,
+					Filename:  fil.Filename,
+					Hash:      matched_filename_hash,
+					Message:   "Automatically Update",
+				}
+				tx.Save(&new_check)
+			} else {
+				// Otherwise, report the hash as not found
+				slog.Warn("File hash not find in database", "filename", fil.Filename, "hash", matched_filename_hash)
+				new_check := database.SIVCheck{
+					DeviceName: device_name,
+					Time:       receive_time,
+					Status:     1,
+					Filename:   fil.Filename,
+					Hash:       matched_filename_hash,
+					Message:    "Not Match",
+				}
+				tx.Save(&new_check)
 			}
-			tx.Save(&new_check)
 		} else {
 			slog.Debug("File hash found in database", "filename", fil.Filename, "hash", matched_filename_hash)
 			new_check := database.SIVCheck{
