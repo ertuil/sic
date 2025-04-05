@@ -69,6 +69,12 @@ func HandleRegister(w http.ResponseWriter, r *http.Request) {
 	slog.Info("Generated new key", "key", hex.EncodeToString(new_key), "device_name", device_name)
 
 	new_key_s := hex.EncodeToString(new_key)
+
+	device := database.Device{
+		DeviceName: device_name,
+		DeviceKey:  new_key_s,
+	}
+	db.Save(&device)
 	// Process the request here
 	w.Header().Set("Content-Type", "application/json")
 	payload.WritePayload(w, cipher.INIT_KEY, payload.RegisterResponse{
