@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	KEY = []byte("0123456789abcdef") // 16 bytes key for AES-128
+	INIT_KEY = []byte("aca141a101d96eb27e78e4878cb0c0d9")
 	AD  = "sic-ad"                   // Additional data
 )
 

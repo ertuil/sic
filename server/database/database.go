@@ -8,15 +8,9 @@ import (
 	"gorm.io/gorm"
 )
 
-type Group struct {
-	gorm.Model
-	GroupName string `gorm:"group_name"`
-}
-
 type Device struct {
 	gorm.Model
 	DeviceName string `gorm:"device_name"`
-	DeviceGroup string `gorm:"device_group"`
 	DeviceKey string `gorm:"device_key"`
 }
 
@@ -30,7 +24,7 @@ func DatabaseInit(database_filepath string) (*gorm.DB) {
 	slog.Error("Failed to connect to database", "error", err, "database_filepath", database_filepath)
 	os.Exit(1)
   }
-  DB.AutoMigrate(&Group{}, &Device{})
+  DB.AutoMigrate(&Device{})
   return DB
 }
 

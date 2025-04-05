@@ -5,11 +5,15 @@ import (
 	"os"
 )
 
-func LoggerInit() *slog.Logger {
-	// Create a new logger with default options
-	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
+func LoggerInit(debug bool) *slog.Logger {
+	option := slog.HandlerOptions{
 		Level: slog.LevelInfo,
-	}))
+	}
+	if debug {
+		option.Level = slog.LevelDebug
+	}
+	// Create a new logger with default options
+	logger := slog.New(slog.NewTextHandler(os.Stdout, &option))
 
 	slog.SetDefault(logger)
 	return logger

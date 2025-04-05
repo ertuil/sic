@@ -7,18 +7,16 @@ import (
 )
 
 type Config struct {
-	LogLevel string `yaml:"log_level"`
-	Database string `yaml:"database"`
-	Listen   string `yaml:"listen"`
-
-	Groups []Group `yaml:"groups"`
+	Database string           `yaml:"database"`
+	Listen   string           `yaml:"listen"`
+	Groups   map[string]Group `yaml:"groups"`
 }
 
 type Group struct {
-	GroupName    string   `yaml:"group_namename"`
-	DeviceName   []string `yaml:"device_name"`
-	StatusReport bool     `yaml:"status_report"`
-	FIL          []FIL    `yaml:"fil"`
+	GroupName  string   `yaml:"group_namename"`
+	DeviceName []string `yaml:"device_name"`
+	Brief      bool     `yaml:"brief"`
+	FIL        []FIL    `yaml:"fil"`
 }
 
 type FIL struct {
@@ -26,6 +24,8 @@ type FIL struct {
 	PackageName string `yaml:"package_name"`
 	UpdateType  string `yaml:"update_type"`
 }
+
+var Conf *Config
 
 func LoadConfig(filePath string) (*Config, error) {
 	config := &Config{}
@@ -38,6 +38,6 @@ func LoadConfig(filePath string) (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
-
+	Conf = config
 	return config, nil
 }
