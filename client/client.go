@@ -48,6 +48,11 @@ func FireHandle() {
 		slog.Error("Failed to handle query", "error", err)
 		return
 	}
-
 	slog.Debug("Query response", "response", query_response)
+
+	err = HandleSubmit(query_response)
+	if err != nil {
+		slog.Error("Failed to handle submit", "error", err)
+		return
+	}
 }

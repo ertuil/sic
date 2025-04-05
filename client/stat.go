@@ -1,7 +1,6 @@
 package client
 
 import (
-	"fmt"
 	"os"
 	"sic/common/payload"
 
@@ -12,52 +11,52 @@ import (
 	"github.com/shirou/gopsutil/v4/host"
 )
 
-func GetStats() {
-	brief := payload.State {}
+func GetStats() (payload.State) {
+	Brief := payload.State {}
 
 	hostname, err := os.Hostname()
 	if err == nil {
-		brief.Hostname = hostname
+		Brief.Hostname = hostname
 	}
 
 	CpuStat, err := cpu.Counts(true)
 	if err == nil {
-		brief.CPUTotal = CpuStat
+		Brief.CPUTotal = CpuStat
 	}
 
 	load, err := load.Avg()
 	if err == nil {
-		brief.CPUPercent = load.Load5 / float64(brief.CPUTotal)
+		Brief.CPUPercent = load.Load5 / float64(Brief.CPUTotal)
 	}
 
 	vm, err := mem.VirtualMemory()
 	if err == nil {
-		brief.MemoryTotal = vm.Total
-		brief.MemoryPercent = vm.UsedPercent / 100
+		Brief.MemoryTotal = vm.Total
+		Brief.MemoryPercent = vm.UsedPercent / 100
 	}
 
 	disk, err := disk.Usage("/")
 	if err == nil {
-		brief.DiskTotal = disk.Total
-		brief.DiskUsed = disk.Used
+		Brief.DiskTotal = disk.Total
+		Brief.DiskUsed = disk.Used
 	}
 
 	kernel_version, err := host.KernelVersion()
 	if err == nil {
-		brief.KernelVersion = kernel_version
+		Brief.KernelVersion = kernel_version
 	}
 
 	kernel_arch, err := host.KernelArch()
 	if err == nil {
-		brief.KernelArch = kernel_arch
+		Brief.KernelArch = kernel_arch
 	}
 
 	platform, famile, version, err := host.PlatformInformation()
 	if err == nil {
-		brief.Platform = platform
-		brief.PFamily = famile
-		brief.PVersion = version
+		Brief.Platform = platform
+		Brief.PFamily = famile
+		Brief.PVersion = version
 	}
 
-	fmt.Println(brief)
+	return Brief
 }

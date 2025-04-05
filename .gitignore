@@ -3,5 +3,6 @@
 build/*
 !build/.gitkeep
 db.sqlite3
+db.sqlite3*
 config.yaml
 .sic-status

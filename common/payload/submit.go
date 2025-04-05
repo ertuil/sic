@@ -1,7 +1,10 @@
 package payload
 
 type SubmitRequest struct {
-	DeviceName string `json:"device_name"`
+	Timestamp  int64             `json:"timestamp"`
+	DeviceName string            `json:"device_name"`
+	Brief      State             `json:"brief"`
+	HashList   map[string]string `json:"hash_list"`
 }
 
 type State struct {
@@ -25,5 +28,6 @@ type State struct {
 }
 
 type SubmitResponse struct {
-	Status int `json:"status"`
+	Status  int    `json:"status"`
+	Message string `json:"message"`
 }

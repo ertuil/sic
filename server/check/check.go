@@ -1,8 +1,13 @@
 package check
 
 import (
+	"log/slog"
 	"regexp"
 	"sic/server/config"
+	"sic/server/database"
+	"time"
+
+	"gorm.io/gorm"
 )
 
 // GetGroupConfig retrieves the group configuration for a given device name.
@@ -30,4 +35,55 @@ func GetGroupConfig(deviceName string) (config.Group, error) {
 	}
 
 	return selectedConf, nil
+}
+
+func FullCheck(tx *gorm.DB, fils []config.FIL, device_name string, receive_time time.Time, hash_list map[string]string) (error) {
+	for _, fil := range fils {
+		matched_filename_hash := ""
+		for filename, filehash := range hash_list {
+			if filename == fil.Filename {
+				matched_filename_hash = filehash
+				break
+			}
+		}
+
+		if matched_filename_hash == "" {
+			slog.Warn("File not found in submitted hash list", "filename", fil.Filename)
+			new_check := database.SIVCheck{
+				DeviceName: device_name,
+				Time:       receive_time,
+				Status:     1,
+				Filename:   fil.Filename,
+				Message:    "Not Submitted",
+			}
+			tx.Save(&new_check)
+			break
+		}
+
+		ret := tx.Find(&database.FileHash{} , map[string]interface{}{"filename": fil.Filename, "hash": matched_filename_hash})
+		if ret.RowsAffected == 0 {
+			slog.Warn("File hash not find in database", "filename", fil.Filename, "hash", matched_filename_hash)
+			new_check := database.SIVCheck{
+				DeviceName: device_name,
+				Time:       receive_time,
+				Status:     1,
+				Filename:   fil.Filename,
+				Hash:       matched_filename_hash,
+				Message:    "Not Match",
+			}
+			tx.Save(&new_check)
+		} else {
+			slog.Debug("File hash found in database", "filename", fil.Filename, "hash", matched_filename_hash)
+			new_check := database.SIVCheck{
+				DeviceName: device_name,
+				Time:       receive_time,
+				Status:     0,
+				Filename:   fil.Filename,
+				Hash:       matched_filename_hash,
+				Message:    "OK",
+			}
+			tx.Save(&new_check)
+		}
+	}
+	return nil
 }
