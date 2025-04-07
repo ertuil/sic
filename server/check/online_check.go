@@ -11,5 +11,5 @@ func OnlineCheck(filename string, pkg_name string, pkg_url string) (h string, er
 	} else if strings.Contains(pkg_url, ".rpm") {
 		return RpmCheck(filename, pkg_name, pkg_url)
 	}
-	return "", errors.New("Unknown package type")
+	return "", errors.New("unknown package type")
 }

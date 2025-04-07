@@ -9,6 +9,7 @@ import (
 	"sic/server/api"
 	"sic/server/config"
 	"sic/server/database"
+	"sic/server/period"
 	"strings"
 )
 
@@ -86,5 +87,6 @@ func Serve(config_file string, debug bool) {
 		os.Exit(1)
 	}
 
+	go period.ServeTimer()
 	api.Serve()
 }

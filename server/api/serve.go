@@ -11,6 +11,8 @@ import (
 	"sic/server/check"
 	"sic/server/config"
 	"sic/server/database"
+	"sic/server/period"
+	"html/template"
 	"time"
 )
 
@@ -25,6 +27,7 @@ func Serve() {
 	router.HandleFunc("/register", HandleRegister)
 	router.HandleFunc("/query", HandleQuery)
 	router.HandleFunc("/submit", HandleSubmit)
+	router.HandleFunc("/view", HandleView)
 
 	srv := &http.Server{
 		Addr:        address,
@@ -234,4 +237,39 @@ func HandleSubmit(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	payload.WritePayload(w, device_key, submit_response, 0)
+}
+
+type ViewMessages struct {
+	Messages []database.SIVCheck
+}
+
+
+func HandleView(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		slog.Error("Invalid request method", "method", r.Method)
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	error_messages, err := period.HandleError()
+	if err != nil {
+		slog.Error("Failed to get error messages", "error", err)
+		http.Error(w, "Failed to get error messages", http.StatusInternalServerError)
+		return
+	}
+
+
+	tmpl, err := template.New("view").Parse(viewTemplate)
+	if err != nil {
+		slog.Error("Failed to parse template", "error", err)
+		http.Error(w, "Failed to parse template", http.StatusInternalServerError)
+		return
+	}
+	err = tmpl.Execute(w, error_messages)
+	if err != nil {
+		slog.Error("Failed to execute template", "error", err)
+		http.Error(w, "Failed to execute template", http.StatusInternalServerError)
+		return
+	}
+	return
 }

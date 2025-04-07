@@ -5,7 +5,6 @@ import (
 	"crypto/cipher"
 	"crypto/rand"
 	"io"
-	"time"
 )
 
 var (
@@ -29,7 +28,7 @@ func AESGCMEncrypt(key []byte, plaintext []byte) ([]byte, error) {
 		return nil, err
 	}
 
-	tag_s := "sic" + time.Now().Format("2006-01-02")
+	tag_s := "sic2025-04-05"
 
 	aesgcm, err := cipher.NewGCMWithRandomNonce(block)
 	if err != nil {
@@ -47,7 +46,7 @@ func AESGCMDecrypt(key []byte, ciphertext []byte) ([]byte, error) {
 		return nil, err
 	}
 
-	tag_s := "sic" + time.Now().Format("2006-01-02")
+	tag_s := "sic2025-04-05"
 
 	aesgcm, err := cipher.NewGCMWithRandomNonce(block)
 	if err != nil {

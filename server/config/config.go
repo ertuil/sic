@@ -7,9 +7,11 @@ import (
 )
 
 type Config struct {
-	Database string           `yaml:"database"`
-	Listen   string           `yaml:"listen"`
-	Groups   map[string]Group `yaml:"groups"`
+	Database  string           `yaml:"database"`
+	Listen    string           `yaml:"listen"`
+	Groups    map[string]Group `yaml:"groups"`
+	MISS_MIN  int              `yaml:"miss_min"`
+	ERROR_MIN int              `yaml:"error_min"`
 }
 
 type Group struct {

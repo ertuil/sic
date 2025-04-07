@@ -38,7 +38,7 @@ type FileHash struct {
 type SIVCheck struct {
 	gorm.Model
 	DeviceName string    `gorm:"device_name"`
-	Time       time.Time `gorm:"time"`
+	Time       time.Time `gorm:"time;index"`
 	Status     int       `gorm:"status"`
 	Message    string    `gorm:"message"`
 	Filename   string    `gorm:"filename"`
