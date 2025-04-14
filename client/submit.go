@@ -39,15 +39,36 @@ func HandleSubmit(query_resonse payload.QueryResponse) (error) {
 	if query_resonse.Brief && len(query_resonse.Sources) > 0 {
 		if submit_request.Brief.PFamily == "rhel" {
 			for _, pkg := range query_resonse.Sources {
-				ret := exec.Command("yum", "repoquery", "--location", pkg)
-				out, err := ret.Output()
-				if err != nil {
-					slog.Warn("Yum repoquery error", "package", pkg, "error", err)
-					continue
+				var ret *exec.Cmd
+				var out_str string
+				if submit_request.Brief.Platform == "centos" {
+					ret = exec.Command("repoquery", "-i", "--location", pkg)
+					out, err := ret.Output()
+					if err != nil {
+						slog.Warn("Repoquery error", "package", pkg, "error", err)
+						continue
+					}
+					out_str = string(out)
+					out_str = strings.TrimSpace(out_str)
+					lines := strings.Split(out_str, "\n")
+					if len(lines) > 0 {
+						out_str = lines[len(lines)-1]
+					} else {
+						slog.Warn("Repoquery output is empty", "package", pkg)
+						continue
+					}
+					slog.Debug("Submit package url (centos)", "a", out_str)
+				} else {
+					ret = exec.Command("yum", "repoquery", "--location", pkg)
+					out, err := ret.Output()
+					if err != nil {
+						slog.Warn("Yum repoquery error", "package", pkg, "error", err)
+						continue
+					}
+					out_str = string(out)
+					out_str = strings.Trim(out_str, "\n")
+					slog.Debug("Submit package url (yum)", "a", out_str)
 				}
-				out_str := string(out)
-				out_str = strings.Trim(out_str, "\n")
-				slog.Debug("Submit package url (yum)", "a", out_str)
 				pkg_url := out_str
 				submit_request.UrlList[pkg] = pkg_url
 				slog.Debug("Submit package url (yum)", "package", pkg, "url", pkg_url)
